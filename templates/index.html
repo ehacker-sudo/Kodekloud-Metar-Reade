@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>METAR Reader</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, #1e3a5f, #2c5f8a);
+      min-height: 100vh; display: flex; align-items: flex-start; justify-content: center;
+      padding: 3rem 1rem; color: #222;
+    }
+    .card {
+      background: #fff; border-radius: 12px; padding: 2rem;
+      max-width: 640px; width: 100%; box-shadow: 0 8px 30px rgba(0,0,0,.25);
+    }
+    h1 { font-size: 1.6rem; margin-bottom: .25rem; }
+    .subtitle { color: #667; margin-bottom: 1.5rem; }
+    form { display: flex; gap: .5rem; margin-bottom: 1.5rem; }
+    input[type=text] {
+      flex: 1; padding: .7rem 1rem; font-size: 1.1rem; text-transform: uppercase;
+      border: 2px solid #cfd8e3; border-radius: 8px;
+    }
+    input[type=text]:focus { outline: none; border-color: #2c5f8a; }
+    button {
+      padding: .7rem 1.4rem; font-size: 1rem; font-weight: 600; cursor: pointer;
+      background: #2c5f8a; color: #fff; border: none; border-radius: 8px;
+    }
+    button:hover { background: #1e3a5f; }
+    .error { background: #fdecea; color: #a12622; padding: .8rem 1rem; border-radius: 8px; }
+    .summary {
+      background: #eaf4fd; border-left: 4px solid #2c5f8a; padding: 1rem 1.2rem;
+      border-radius: 8px; font-size: 1.15rem; line-height: 1.5; margin-bottom: 1.2rem;
+    }
+    .details li { margin: .35rem 0 .35rem 1.2rem; line-height: 1.4; }
+    .raw {
+      margin-top: 1.2rem; font-family: monospace; font-size: .85rem;
+      background: #f4f6f8; padding: .7rem 1rem; border-radius: 8px;
+      color: #556; overflow-x: auto; white-space: nowrap;
+    }
+    h2 { font-size: 1.1rem; margin-bottom: .5rem; }
+    .hint { color: #889; font-size: .85rem; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🌤️ METAR Reader</h1>
+    <p class="subtitle">Type an airport code and get the weather in plain English.</p>
+    <form method="post">
+      <input type="text" name="airport" placeholder="e.g. KHIO" value="{{ code }}"
+             maxlength="4" required autofocus>
+      <button type="submit">Get Weather</button>
+    </form>
+
+    {% if error %}
+      <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if result %}
+      <h2>Weather at {{ result.code }}</h2>
+      <p class="summary">{{ result.summary }}</p>
+      <ul class="details">
+        {% for line in result.details %}
+          <li>{{ line }}</li>
+        {% endfor %}
+      </ul>
+      <div class="raw" title="Raw METAR">{{ result.raw }}</div>
+    {% endif %}
+
+    <p class="hint">Tip: US airports use ICAO codes starting with K (KSFO, KJFK, KHIO).</p>
+  </div>
+</body>
+</html>
